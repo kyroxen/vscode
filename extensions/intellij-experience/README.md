@@ -7,11 +7,11 @@ This fork defaults to Dark Modern and VS Code’s Seti file icons. It also inclu
 Use the Node version in the repository's `.nvmrc` and install repository dependencies with pnpm as usual. Then run:
 
 ```sh
-node scripts/intellij/setup.ts
+node scripts/catcode-fork/setup.ts
 ./scripts/code-intellij.sh /path/to/java-project
 ```
 
-Setup reads the exact versions in `scripts/intellij/extensions.json` from `~/.vscode/extensions`. Use `--source /another/extensions-directory` to select another installation. Missing versions, missing pack dependencies, and incompatible platform builds produce an error before extensions are copied. Setup detects SDKMAN JDKs and configures Java project runtimes separately from the Java language server's bundled runtime. Existing profile settings and keybindings take precedence; comments are preserved. Close the IntelliJ development profile before rerunning setup.
+Setup reads the exact versions in `scripts/catcode-fork/extensions.json` from `~/.vscode/extensions`. Use `--source /another/extensions-directory` to select another installation. Missing versions, missing pack dependencies, and incompatible platform builds produce an error before extensions are copied. Setup detects SDKMAN JDKs and configures Java project runtimes separately from the Java language server's bundled runtime. Existing profile settings and keybindings take precedence; comments are preserved. Close the IntelliJ development profile before rerunning setup.
 
 The development profile lives under `.profile-oss/intellij/` and contains its own extensions, settings, keybindings, and shared storage. The launcher runs the repository's incremental source build before normal launch preparation. This first launch can download Electron and compile the workbench and built-in extensions. Subsequent launches reuse unchanged outputs.
 
@@ -19,7 +19,7 @@ The extension stack includes Java language support, debugger, test runner, proje
 
 ## Installed macOS App
 
-The packaged fork can be installed as `/Applications/Visual Studio Code.app` and launched from Finder, Spotlight, or the Dock. Normal launches do not need a terminal or rebuild the source. It uses its own settings and extensions; the first local installation can copy the IntelliJ development profile into those locations. Later source changes require a new packaged build. Build the Apple Silicon app with `pnpm run gulp vscode-darwin-arm64`. See the [local installation notes](../../scripts/intellij/UPSTREAM-SYNC.md#local-macos-installation).
+The packaged fork can be installed as `/Applications/Visual Studio Code.app` and launched from Finder, Spotlight, or the Dock. Normal launches do not need a terminal or rebuild the source. It uses its own settings and extensions; the first local installation can copy the IntelliJ development profile into those locations. Later source changes require a new packaged build. Build the Apple Silicon app with `pnpm run gulp vscode-darwin-arm64`. See the [local installation notes](../../scripts/catcode-fork/UPSTREAM-SYNC.md#local-macos-installation).
 
 ## Refreshing a Running Development Instance
 
@@ -61,9 +61,9 @@ The existing keymap handles editing, run/debug, and tool-window shortcuts. Setup
 
 ## Upstream Syncing
 
-The fork uses an blue seated cat on a white app tile for desktop and web branding. The shared SVG, regeneration command, and existing-bundle refresh instructions are documented under Fork Branding in the [sync guide](../../scripts/intellij/UPSTREAM-SYNC.md). Empty-editor watermarks retain their theme-specific monochrome treatment.
+The fork uses an blue seated cat on a white app tile for desktop and web branding. The shared SVG, regeneration command, and existing-bundle refresh instructions are documented under Fork Branding in the [sync guide](../../scripts/catcode-fork/UPSTREAM-SYNC.md). Empty-editor watermarks retain their theme-specific monochrome treatment.
 
-The popup, search contribution, setup, and theme live in fork-owned modules. Ten small upstream integration points are documented in [the sync guide](../../scripts/intellij/UPSTREAM-SYNC.md), along with the required behavior checks and regression-test commands. The guide includes the earlier changes from this chat. This reduces merge friction; upstream API and lifecycle changes can still require adaptation.
+The popup, search contribution, setup, and theme live in fork-owned modules. Ten small upstream integration points are documented in [the sync guide](../../scripts/catcode-fork/UPSTREAM-SYNC.md), along with the required behavior checks and regression-test commands. The guide includes the earlier changes from this chat. This reduces merge friction; upstream API and lifecycle changes can still require adaptation.
 
 ## Scope
 

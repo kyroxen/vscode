@@ -124,7 +124,7 @@ export async function setupIntelliJ({ source, profile, versions, tooling = 'all'
 		}
 		for (const dependency of [...(candidate.manifest.extensionDependencies ?? []), ...(candidate.manifest.extensionPack ?? [])]) {
 			if (!candidates.has(dependency.toLowerCase())) {
-				throw new Error(`${id} requires ${dependency}; add its installed version to scripts/intellij/extensions.json.`);
+				throw new Error(`${id} requires ${dependency}; add its installed version to scripts/catcode-fork/extensions.json.`);
 			}
 		}
 	}
@@ -219,7 +219,7 @@ export async function setupIntelliJ({ source, profile, versions, tooling = 'all'
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
 	const { values } = parseArgs({ options: { source: { type: 'string' }, profile: { type: 'string' }, tooling: { type: 'string', default: 'all' }, check: { type: 'boolean' }, help: { type: 'boolean' } } });
 	if (values.help) {
-		console.log('Usage: node scripts/intellij/setup.ts [--source ~/.vscode/extensions] [--profile .profile-oss/intellij] [--tooling all|java|javascript]\nCopies pinned tooling into a separate development profile. JavaScript includes ESLint and Prettier without requiring Java/Spring. Close that profile before rerunning.');
+		console.log('Usage: node scripts/catcode-fork/setup.ts [--source ~/.vscode/extensions] [--profile .profile-oss/intellij] [--tooling all|java|javascript]\nCopies pinned tooling into a separate development profile. JavaScript includes ESLint and Prettier without requiring Java/Spring. Close that profile before rerunning.');
 	} else {
 		try {
 			if (values.tooling !== 'all' && values.tooling !== 'java' && values.tooling !== 'javascript') {

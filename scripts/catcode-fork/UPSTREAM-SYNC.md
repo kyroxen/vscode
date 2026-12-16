@@ -7,7 +7,7 @@ Keep the IntelliJ implementation additive: new modules own the UI and behavior; 
 - `extensions/git-info-exclude/`: an empty TypeScript activation entry point and esbuild bundle satisfy command-manifest packaging validation; Explorer Git submenu including branch/revision comparison, Git context menus and original extension attribution; command implementation and literal ignore-pattern helpers live in `extensions/git/src/intellij/`, with coverage in `extensions/git/src/test/gitInfoExclude.test.ts`.
 - `extensions/intellij-experience/`: appearance defaults, local theme, and keybindings.
 - `extensions/intellij-javascript/`: an esbuild entry point produces the packaged `dist/extension.js`; active-package detection, project tools, and native command adapters. Detection reads package metadata and configuration filenames without executing project code or changing workspace settings.
-- `scripts/intellij/` and `scripts/code-intellij.sh`: local extension provisioning, runtime detection, and development launch. `copilotPackaging.ts` restores the built-in extension’s pinned SDK and external runtime packages after the standard Copilot build; `copilotPackaging.test.ts` covers dependency resolution, isolation, and missing SDK failures.
+- `scripts/catcode-fork/` and `scripts/code-intellij.sh`: upstream sync, local extension provisioning, runtime detection, and development launch. `copilotPackaging.ts` restores the built-in extension’s external runtime packages after the standard Copilot build. `copilotPackaging.test.ts` covers dependency resolution, isolation, and missing packages.
 - `src/vs/editor/contrib/gotoSymbol/browser/intellij/`: the anchored navigation popup, its renderer, keyboard interaction, and styles.
 - `src/vs/workbench/browser/parts/editor/intellij/breadcrumbsTail.ts`: cancellable post-layout scheduling for the native rightmost breadcrumb reveal.
 - `src/vs/editor/contrib/gotoSymbol/browser/symbolNavigationPicker.ts`: popup adapter with a standard Quick Pick fallback for hosts without an editor anchor.
@@ -23,7 +23,7 @@ These ten existing code files are the upstream behavior integration surface. Bra
 | `src/vs/workbench/contrib/files/browser/fileActions.contribution.ts` | Register native New File / New Folder actions under the fork-owned `explorerNewMenu` instead of directly in Explorer; allow file contexts as well as folders | Native writable preconditions, inline creation, validation, remote resources, and keyboard actions remain intact. No duplicate top-level creation entries. |
 | `extensions/git/src/main.ts` | Import and register the fork Git actions | Native repository resolution, stage conflict handling, discard confirmation, and disposal remain intact. Local excludes use `dotGit.commonPath ?? dotGit.path` for linked worktrees. |
 | `build/lib/i18n.resources.json` | One localization entry | Strings in the separate IntelliJ workbench contribution remain discoverable. |
-| `build/gulpfile.extensions.ts` | Compilation-list entries for `intellij-javascript` and `git-info-exclude`, plus a post-build call to `restoreCopilotPackaging` | Standard extension compilation, transpilation, and packaging include both fork-owned extensions. The Copilot build restores its pinned SDK and external runtime dependencies before native packaging; agent-host exclusions remain unchanged. |
+| `build/gulpfile.extensions.ts` | Compilation-list entries for `intellij-javascript` and `git-info-exclude`, plus a post-build call to `restoreCopilotPackaging` | Standard extension compilation, transpilation, and packaging include both fork-owned extensions. Verify that the Copilot build restores its external runtime dependencies. |
 | `src/vs/workbench/workbench.common.main.ts` | One side-effect import | The IntelliJ contribution registers once in every supported workbench window. |
 | `src/vs/editor/common/config/editorOptions.ts` | Add `pick` to navigation preference validation and descriptions | Upstream has not changed option validation or introduced an equivalent choice. Default behavior for other configurations is unchanged. |
 | `src/vs/monaco.d.ts` | Add `pick` to the public navigation preference union | This declaration agrees with the editor's option type. |
@@ -53,11 +53,11 @@ The appearance extension, popup stylesheet, fork-owned workbench `appearance.css
 
 The appearance extension ships theme-scoped `workbench.colorCustomizations` defaults for both Dark Modern and Islands Dark: editor background `#18191C`, breadcrumb background `#222429`, and editor-header bottom border `#3A3D43`. Setup reads these defaults from the extension manifest, and existing explicit user preferences retain precedence. Other personal settings under the ignored `.profile-oss/` directory are not shipped with the fork. `projectAppearance.ts`, registered through the existing fork-owned contribution, searches all workspace roots for Maven/Gradle descriptors and Java sources with native cancellable file search. Dependency/generated folders are excluded, and existing workbench file events trigger debounced recomputation on additions/deletions. JS/TS needs no additional scan because its appearance matches the general defaults. Native configuration-registry default overrides stay local to the renderer/window, below explicit preferences; no project settings or user settings are written. Theme availability is checked independently and reconsidered when extensions change. Opt out with `intellij.projectAppearance.enabled`. There are no new upstream integration points. Keep cancellation, disposal, remote URI handling, native theme selection, and configuration precedence intact when syncing.
 
-Setup profile version 3 stops seeding theme/icon selections as user settings. Older generated values have no reliable provenance, so setup preserves them alongside intentional choices; reset the relevant User theme/icon settings (and unwanted workspace overrides) once to let automatic defaults take effect. New profiles need no per-project override. Regression coverage lives in `src/vs/workbench/contrib/quickaccess/test/browser/projectAppearance.test.ts` and `scripts/intellij/setup.test.ts`; the appearance tests are included in `scripts/intellij/browser-tests.txt`.
+Setup profile version 3 stops seeding theme/icon selections as user settings. Older generated values have no reliable provenance, so setup preserves them alongside intentional choices; reset the relevant User theme/icon settings (and unwanted workspace overrides) once to let automatic defaults take effect. New profiles need no per-project override. Regression coverage lives in `src/vs/workbench/contrib/quickaccess/test/browser/projectAppearance.test.ts` and `scripts/catcode-fork/setup.test.ts`; the appearance tests are included in `scripts/catcode-fork/browser-tests.txt`.
 
 ## JavaScript and TypeScript Projects
 
-Run `scripts/code-intellij.sh --tooling javascript <project>` for an isolated JavaScript profile, `--tooling java` for Java/Spring, or omit the option for both. `scripts/intellij/extensions.json` owns all pinned versions; setup selects shared appearance/keymap extensions plus the requested language tools. JavaScript provisioning includes ESLint and Prettier and does not require Java extensions or JDKs. Provisioning copies extensions already installed in the source directory; it never downloads them. Close the target profile before manually rerunning setup. The launcher checks the profile version and selected extension versions before launch, applying missing defaults while preserving explicit user settings and later keybindings.
+Run `scripts/code-intellij.sh --tooling javascript <project>` for an isolated JavaScript profile, `--tooling java` for Java/Spring, or omit the option for both. `scripts/catcode-fork/extensions.json` owns all pinned versions; setup selects shared appearance/keymap extensions plus the requested language tools. JavaScript provisioning includes ESLint and Prettier and does not require Java extensions or JDKs. Provisioning copies extensions already installed in the source directory; it never downloads them. Close the target profile before manually rerunning setup. The launcher checks the profile version and selected extension versions before launch, applying missing defaults while preserving explicit user settings and later keybindings.
 
 JavaScript, JSX, TypeScript, and TSX use the navigation popup by default. Cmd+O/Ctrl+N routes to native symbol search for those active languages, including function components, hooks, and variables; Go to Class remains available as a separate command. Existing profiles insert this override after the previously generated class binding, before later user customizations.
 
@@ -75,7 +75,7 @@ Build with `pnpm run gulp vscode-darwin-arm64` using the Node version in `.nvmrc
 
 The built-in Copilot bundle externalizes `source-map-support` and `dotenv`. The post-build hook in `build/gulpfile.extensions.ts` calls the fork-owned `restoreCopilotPackaging` helper to package those modules and their runtime dependencies. Dependency resolution preserves nested versions and copies pnpm-linked packages into the bundle. Missing required files fail the build. Upstream packaging owns the agent-host SDK, native binaries, and ripgrep. If upstream removes the need for these files or fixes local extension packaging, remove or adapt the helper and its hook together.
 
-Validate the helper with `node --test scripts/intellij/copilotPackaging.test.ts` and run the full packaging task after changing it. No manual copies into the generated bundle or installed app are required.
+Validate the helper with `node --test scripts/catcode-fork/copilotPackaging.test.ts` and run the full packaging task after changing it. No manual copies into the generated bundle or installed app are required.
 
 ## Sync Procedure
 
@@ -83,29 +83,34 @@ Validate the helper with `node --test scripts/intellij/copilotPackaging.test.ts`
 
 `product.json` owns the Visual Studio Code product name through `nameShort` and `nameLong`. Build the executable, helper bundles, native menu, and app bundle together through the standard packaging task; changing `CFBundleName` on an existing bundle alone breaks Electron helper discovery. Retain the existing bundle identifier, application name, data-folder names, and URL protocol for compatibility. For a local upgrade from CatCode, quit both editors and back up their profiles. Copy the existing CatCode profile into `~/Library/Application Support/Visual Studio Code` before launching the renamed app. If the CatCode profile is a symlink, copy the directory it points to. The fork continues to use `~/.vscode-oss/extensions`. Microsoft VS Code stores its separate profile in `~/Library/Application Support/Code` and its extensions in `~/.vscode/extensions`. Preserve those directories when replacing the stock app bundle.
 
-`resources/intellij/app-icon.svg` owns the 12 px Ocean Navy app artwork. `scripts/intellij/generate-icons.py` generates the macOS ICNS, Windows ICO, Linux PNG, web favicon/PWA icons, workbench logo, and Sessions open-in-editor logo. The four theme-specific empty-editor watermarks use `resources/intellij/cat.svg`. Existing upstream asset paths remain unchanged, so packaging, welcome/onboarding screens, title bars, banners, and update prompts all reuse the fork icon without runtime hooks. File-association icons and the separate Sessions app identity are unchanged.
+`resources/intellij/app-icon.svg` owns the 12 px Ocean Navy app artwork. `scripts/catcode-fork/generate-icons.py` generates the macOS ICNS, Windows ICO, Linux PNG, web favicon/PWA icons, workbench logo, and Sessions open-in-editor logo. The four theme-specific empty-editor watermarks use `resources/intellij/cat.svg`. Existing upstream asset paths remain unchanged, so packaging, welcome/onboarding screens, title bars, banners, and update prompts all reuse the fork icon without runtime hooks. File-association icons and the separate Sessions app identity are unchanged.
 
 After syncing, retain the generated cat assets at `resources/darwin/code.icns`, `resources/win32/code.ico`, `resources/linux/code.png`, `resources/server/{favicon.ico,code-192.png,code-512.png}`, `src/vs/workbench/browser/media/code-icon.svg`, `src/vs/sessions/browser/media/vscode-icon.svg`, and `src/vs/workbench/browser/parts/editor/media/letterpress-{light,dark,hcLight,hcDark}.svg`. Check for new upstream app-logo consumers and wire them into the generator rather than copying artwork by hand.
 
-Run `uv run scripts/intellij/generate-icons.py` to regenerate and add `--check` to verify all generated assets match the source. CairoSVG requires the native Cairo library; on Homebrew macOS, use `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib uv run scripts/intellij/generate-icons.py --check` if Cairo is not found automatically. Python dependencies are pinned in the script; these tools are only needed when regenerating or verifying artwork, not when building or running the editor.
+Run `uv run scripts/catcode-fork/generate-icons.py` to regenerate and add `--check` to verify all generated assets match the source. CairoSVG requires the native Cairo library; on Homebrew macOS, use `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib uv run scripts/catcode-fork/generate-icons.py --check` if Cairo is not found automatically. Python dependencies are pinned in the script; these tools are only needed when regenerating or verifying artwork, not when building or running the editor.
 
 Electron downloads and packaged builds read the existing platform asset paths. Recreate a cached development Electron bundle after changing the app name or icon so its main executable, helpers, and assets match. macOS may retain its previous Dock icon until the app restarts.
 
 ### Updating From Upstream
 
-Commit the fork's source and new files on a dedicated branch before syncing; a working-tree diff alone does not include untracked new files. Fetch the upstream remote configured for this checkout, then rebase or merge upstream main using the project's normal policy.
-
-Resolve conflicts at the integration points above by adapting the small hook to the new upstream API. Preserve upstream fixes and avoid restoring whole files from an older fork revision. If upstream introduces equivalent behavior, remove the redundant adapter rather than keeping two implementations. Never apply broad search-and-replace patches to upstream navigation code.
-
-After resolving a sync, use the Node version in `.nvmrc` and run:
+Run the sync command from the fork checkout on macOS or Linux using the Node version in `.nvmrc` and Corepack. To review a sync before updating your main branch, create a dedicated branch first. Commit tracked changes and any new source files you want included. Git protects unrelated untracked files that would be overwritten by the merge.
 
 ```sh
-pnpm run typecheck-client
-pnpm run build-fast --client-only
-node --test scripts/intellij/setup.test.ts
-pnpm run test-browser-no-install --runList scripts/intellij/browser-tests.txt --browser chromium
-pnpm run valid-layers-check
+node scripts/catcode-fork/sync-upstream.ts --check
+node scripts/catcode-fork/sync-upstream.ts
 ```
+
+`--check` fetches Microsoft's `origin/main` and reports how many commits the current branch contains or is missing. The default command starts a merge and commits locally after the checks pass. It installs the dependencies from the merged lockfile, checks the client and Git extension types, builds the client, runs the setup and Copilot packaging tests, installs Playwright Chromium, runs the focused browser tests, and checks layering. Push to the fork separately after reviewing the merge. Run the full macOS packaging task when changes affect the desktop bundle.
+
+Each run prints the path to a report and stores the output of every step next to it under Git's `upstream-sync` directory. If a check fails or Git finds conflicts, the merge stays open. Read the failing step's log, fix the problem, and stage any source fixes. If the merged `.nvmrc` requires a newer Node version, select it before continuing.
+
+```sh
+node scripts/catcode-fork/sync-upstream.ts --continue
+```
+
+Continuing runs verification again before committing. Use `git merge --abort` to abandon the pending merge. Test changes to the sync command with `node --test scripts/catcode-fork/sync-upstream.test.ts`.
+
+Resolve conflicts at the integration points above by adapting the small hook to the new upstream API. Preserve upstream fixes and avoid restoring whole files from an older fork revision. If upstream introduces equivalent behavior, remove the redundant adapter rather than keeping two implementations. Never apply broad search-and-replace patches to upstream navigation code.
 
 Run targeted ESLint on the files changed during conflict resolution and stylelint on the popup stylesheet. The IntelliJ appearance extension is declarative; the JavaScript project extension is compiled by the standard extension build.
 

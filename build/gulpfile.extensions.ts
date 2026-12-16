@@ -25,7 +25,7 @@ import { getCompilerOptionsFromTsConfig } from './lib/tsconfigUtils.ts';
 import * as util from './lib/util.ts';
 import watcher from './lib/watch/index.ts';
 import { BuildLifecycle } from './lib/buildEvents.ts';
-import { restoreCopilotPackaging } from '../scripts/intellij/copilotPackaging.ts';
+import { restoreCopilotPackaging } from '../scripts/catcode-fork/copilotPackaging.ts';
 
 const root = path.dirname(import.meta.dirname);
 const commit = getVersion(root);
