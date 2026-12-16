@@ -62,7 +62,7 @@ export function registerGitInfoExclude(model: Model): Disposable {
 						} else if (action === 'addToGitignore') {
 							await repository.ignore([...files.values()]);
 						} else {
-							const resources = [...repository.workingTreeGroup.resourceStates, ...repository.untrackedGroup.resourceStates, ...repository.mergeGroup.resourceStates]
+							const resources = [...repository.workingTreeChanges, ...repository.untrackedChanges, ...repository.mergeChanges]
 								.filter(resource => [...files.values()].some(uri => {
 									const relative = path.relative(uri.fsPath, resource.resourceUri.fsPath);
 									return !relative || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith(`..${path.sep}`));
