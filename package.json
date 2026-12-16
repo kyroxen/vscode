@@ -245,6 +245,7 @@
     "innosetup": "^6.4.1",
     "js-yaml": "^4.2.0",
     "json-schema-to-typescript": "16.0.0",
+    "jsonc-parser": "^3.3.1",
     "lazy.js": "^0.4.2",
     "minimatch": "^3.1.5",
     "mocha": "^10.8.2",
