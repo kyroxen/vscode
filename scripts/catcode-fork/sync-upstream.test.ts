@@ -49,6 +49,7 @@ fi
 	for (const file of ['setup.test.ts', 'copilotPackaging.test.ts']) {
 		writeFileSync(path.join(upstream, 'scripts/catcode-fork', file), '// Verification fixture.\n');
 	}
+	writeFileSync(path.join(upstream, 'scripts/catcode-fork/update-installed-macos.ts'), `if (process.env.SYNC_TEST_FAIL === 'macos-update') process.exit(8);\n`);
 	git(upstream, 'add', '.');
 	git(upstream, 'commit', '-m', 'Base revision');
 	git(root, 'clone', upstream, fork);
@@ -80,6 +81,10 @@ test('check reports divergence and a successful sync records a verified local me
 	assert.equal(git(fork, 'rev-parse', 'HEAD^1'), start);
 	assert.equal(git(fork, 'rev-parse', 'HEAD^2'), git(fork, 'rev-parse', 'origin/main'));
 	assert.equal(readFileSync(path.join(fork, '.local-config'), 'utf8'), 'local\n');
+	assert.equal(checked.output.includes('macos-update'), false);
+	if (process.platform === 'darwin' && process.arch === 'arm64') {
+		assert.match(merged.output, /Passed macos-update/);
+	}
 	assert.match(run().output, /already contains origin\/main/);
 });
 
@@ -90,6 +95,7 @@ test('a failed check logs the command output and leaves the merge pending', t =>
 	assert.equal(failed.status, 1, failed.output);
 	assert.match(failed.output, /client-types failed \(exit 7\)/);
 	assert.match(failed.output, /--continue/);
+	assert.equal(failed.output.includes('macos-update'), false);
 	assert.equal(git(fork, 'rev-parse', 'HEAD'), start);
 	assert.equal(git(fork, 'rev-parse', 'MERGE_HEAD'), git(fork, 'rev-parse', 'origin/main'));
 	const logs = path.join(fork, '.git/upstream-sync');
@@ -99,6 +105,20 @@ test('a failed check logs the command output and leaves the merge pending', t =>
 	const resumed = run(['--continue']);
 	assert.equal(resumed.status, 0, resumed.output);
 	assert.equal(existsSync(path.join(fork, '.git/MERGE_HEAD')), false);
+});
+
+test('a failed Mac update preserves the verified source merge and can be retried', { skip: process.platform !== 'darwin' || process.arch !== 'arm64' }, t => {
+	const { fork, git, run } = fixture(t);
+	const failed = run([], 'macos-update');
+	assert.equal(failed.status, 1, failed.output);
+	assert.match(failed.output, /Verified merge commit:/);
+	assert.match(failed.output, /Source sync is complete/);
+	assert.match(failed.output, /macos-update failed \(exit 8\)/);
+	assert.equal(git(fork, 'rev-parse', 'HEAD^2'), git(fork, 'rev-parse', 'origin/main'));
+	assert.equal(existsSync(path.join(fork, '.git/MERGE_HEAD')), false);
+	const retry = run();
+	assert.equal(retry.status, 0, retry.output);
+	assert.match(retry.output, /Passed macos-update/);
 });
 
 test('conflicts identify affected files and can be staged and verified', t => {

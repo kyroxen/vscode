@@ -27,14 +27,21 @@ Java language intelligence, debugging, Spring support, editor opening, and searc
 
 ## Build and Install on macOS
 
-Use the Node version in `.nvmrc` and the pnpm version pinned in `package.json`. From the repository root, run:
+If the fork is already installed on an Apple Silicon Mac, use the Node version in `.nvmrc` and run:
+
+```sh
+node scripts/catcode-fork/update-installed-macos.ts
+node scripts/catcode-fork/update-installed-macos.ts --check
+```
+
+For a first installation, use the pnpm version pinned in `package.json` and build the app:
 
 ```sh
 pnpm run install-fast
 pnpm run gulp vscode-darwin-arm64
 ```
 
-The Apple Silicon build produces `../VSCode-darwin-arm64/Visual Studio Code.app`, including the fork extensions and built-in Copilot runtime dependencies. Quit both editors, then install the fork at `/Applications/Visual Studio Code.app`. Open **Visual Studio Code** from Finder, Spotlight, or the Dock; normal launches do not require a terminal or rebuild the source. Later source updates require a new build and replacement of the installed app; Developer: Reload Window does not update an installed bundle.
+The Apple Silicon build produces `../VSCode-darwin-arm64/Visual Studio Code.app`, including the fork extensions and built-in Copilot runtime dependencies. Quit both editors, then install the fork at `/Applications/Visual Studio Code.app`. Open **Visual Studio Code** from Finder, Spotlight, or the Dock.
 
 The installed app uses `~/Library/Application Support/Visual Studio Code` for its profile and `~/.vscode-oss/extensions` for user extensions. The development launcher continues to use its isolated `.profile-oss/` profiles. See the [local installation and upgrade notes](scripts/catcode-fork/UPSTREAM-SYNC.md#local-macos-installation) for profile setup and the [branding notes](scripts/catcode-fork/UPSTREAM-SYNC.md#fork-branding) for upgrading an existing Code - OSS installation without losing its profile.
 

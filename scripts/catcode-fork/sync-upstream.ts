@@ -3,13 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { createRunLog } from './runLog.ts';
 
 const usage = `Usage: node scripts/catcode-fork/sync-upstream.ts [--check | --continue]
 
 Merge origin/main into the current branch, verify it, and commit locally.
+On Apple Silicon Macs, update the installed fork after verification.
   --check     Fetch and report upstream status without merging.
   --continue  Verify and commit a pending sync after fixing the reported failure.
 `;
@@ -33,36 +35,22 @@ process.chdir(git('rev-parse', '--show-toplevel'));
 const upstream = 'refs/remotes/origin/main';
 const gitPath = (file: string) => path.resolve(git('rev-parse', '--git-path', file));
 const logs = gitPath('upstream-sync');
-mkdirSync(logs, { recursive: true });
-const runDirectory = mkdtempSync(path.join(logs, `${new Date().toISOString().replace(/[:.]/g, '-')}-`));
-const reportPath = path.join(runDirectory, 'report.txt');
+const { report, step } = createRunLog(logs, 'Sync');
 const pendingPath = path.join(logs, 'pending');
 const lockPath = path.join(logs, 'lock');
 const mergeHeadPath = gitPath('MERGE_HEAD');
 
-function report(message: string): void {
-	console.log(message);
-	appendFileSync(reportPath, `${message}\n`);
-}
+const macUpdater = 'scripts/catcode-fork/update-installed-macos.ts';
 
-function step(name: string, command: string, ...args: string[]): void {
-	const logPath = path.join(runDirectory, `${name}.log`);
-	const fd = openSync(logPath, 'w+');
-	const start = Date.now();
-	report(`Running ${name} (see ${path.basename(logPath)})`);
+function updateInstalledApp(): void {
+	if (process.platform !== 'darwin' || process.arch !== 'arm64') {
+		return;
+	}
 	try {
-		writeFileSync(fd, `${[command, ...args].join(' ')}\n\n`);
-		const result = spawnSync(command, args, { stdio: ['ignore', fd, fd] });
-		if (result.status !== 0) {
-			const size = fstatSync(fd).size;
-			const tail = Buffer.alloc(Math.min(size, 8192));
-			readSync(fd, tail, 0, tail.length, size - tail.length);
-			console.error(tail.toString().trimEnd());
-			throw new Error(`${name} failed (${result.error?.message ?? result.signal ?? `exit ${result.status}`}). See ${logPath}`);
-		}
-		report(`Passed ${name} in ${((Date.now() - start) / 1000).toFixed(1)}s`);
-	} finally {
-		closeSync(fd);
+		step('macos-update', process.execPath, macUpdater, '--if-needed');
+	} catch (error) {
+		report(`Source sync is complete. After fixing the Mac update failure, run node ${macUpdater} to retry.`);
+		throw error;
 	}
 }
 
@@ -127,6 +115,9 @@ function sync(): void {
 		report(`Local branch: ${ahead} commits ahead, ${behind} commits behind.`);
 		if (behind === '0') {
 			report('This branch already contains origin/main.');
+			if (mode !== '--check') {
+				updateInstalledApp();
+			}
 			return;
 		}
 		if (mode === '--check') {
@@ -143,10 +134,10 @@ function sync(): void {
 	step('commit', 'git', 'commit', '--no-edit');
 	unlinkSync(pendingPath);
 	report(`Verified merge commit: ${git('rev-parse', 'HEAD')}`);
+	updateInstalledApp();
 	report('Review the merge locally before pushing it to the fork.');
 }
 
-report(`Sync report: ${reportPath}`);
 let ownsLock = false;
 try {
 	if (mode !== '--check') {

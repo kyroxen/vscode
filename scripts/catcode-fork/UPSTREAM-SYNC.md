@@ -69,9 +69,20 @@ Validate project detection with `pnpm exec tsc -p extensions/intellij-javascript
 
 ## Local macOS Installation
 
-A packaged Apple Silicon build lives at `../VSCode-darwin-arm64/Visual Studio Code.app` and can be copied to `/Applications/Visual Studio Code.app`. Launch that app from Finder, Spotlight, or the Dock without a terminal or a source build. It uses `~/Library/Application Support/Visual Studio Code` and `~/.vscode-oss/extensions`. For a first installation, seed these locations from the isolated IntelliJ profile. For an upgrade, follow the profile migration below. Source changes require rebuilding and replacing the installed app.
+A packaged Apple Silicon build lives at `../VSCode-darwin-arm64/Visual Studio Code.app` and can be copied to `/Applications/Visual Studio Code.app`. It uses `~/Library/Application Support/Visual Studio Code` and `~/.vscode-oss/extensions`. For a first installation, seed these locations from the isolated IntelliJ profile. For a rename or profile migration, follow the branding instructions below.
 
-Build with `pnpm run gulp vscode-darwin-arm64` using the Node version in `.nvmrc`. The task cleans and rebuilds the extension outputs and desktop bundle. Both fork extensions use the standard esbuild helper; their development entry points under `out/` become bundled entry points under `dist/` during packaging.
+For an existing installation, use the Node version in `.nvmrc` and Corepack:
+
+```sh
+node scripts/catcode-fork/update-installed-macos.ts
+node scripts/catcode-fork/update-installed-macos.ts --check
+```
+
+The updater installs dependencies from the lockfile, builds and locally signs the Apple Silicon bundle, and verifies its signature, architecture, icon, and revision before replacing the installed app. It quits the app normally before the swap and reopens it if it was running. The updater only replaces the application bundle. Settings and extensions stay in their existing directories. Use `--check` to compare the installed revision with the checkout. It exits with an error if they differ.
+
+The report path is printed at startup. Each build and installation step has a log under Git’s `macos-update` directory. If replacement or verification fails during the swap, the updater restores the previous bundle. On success it prints the path to the retained `previous.app.disabled` bundle. For manual rollback, quit Visual Studio Code, move the current app bundle aside, and move that backup to `/Applications/Visual Studio Code.app`.
+
+To build without installing, run `pnpm run gulp vscode-darwin-arm64`. The task cleans and rebuilds the extension outputs and desktop bundle. Both fork extensions use the standard esbuild helper. Their development entry points under `out/` become bundled entry points under `dist/` during packaging.
 
 The built-in Copilot bundle externalizes `source-map-support` and `dotenv`. The post-build hook in `build/gulpfile.extensions.ts` calls the fork-owned `restoreCopilotPackaging` helper to package those modules and their runtime dependencies. Dependency resolution preserves nested versions and copies pnpm-linked packages into the bundle. Missing required files fail the build. Upstream packaging owns the agent-host SDK, native binaries, and ripgrep. If upstream removes the need for these files or fixes local extension packaging, remove or adapt the helper and its hook together.
 
@@ -100,7 +111,7 @@ node scripts/catcode-fork/sync-upstream.ts --check
 node scripts/catcode-fork/sync-upstream.ts
 ```
 
-`--check` fetches Microsoft's `origin/main` and reports how many commits the current branch contains or is missing. The default command starts a merge and commits locally after the checks pass. It installs the dependencies from the merged lockfile, checks the client and Git extension types, builds the client, runs the setup and Copilot packaging tests, installs Playwright Chromium, runs the focused browser tests, and checks layering. Push to the fork separately after reviewing the merge. Run the full macOS packaging task when changes affect the desktop bundle.
+`--check` fetches Microsoft's `origin/main` and reports how many commits the current branch contains or is missing. The default command starts a merge and commits locally after the checks pass. It installs the dependencies from the merged lockfile, checks the client and Git extension types, builds the client, runs the setup and Copilot packaging tests, installs Playwright Chromium, runs the focused browser tests, and checks layering. On Apple Silicon Macs it then updates the installed fork. If the branch already contains upstream, the Mac updater checks whether the installed revision still needs an update. Push to the fork separately after reviewing the merge.
 
 Each run prints the path to a report and stores the output of every step next to it under Git's `upstream-sync` directory. If a check fails or Git finds conflicts, the merge stays open. Read the failing step's log, fix the problem, and stage any source fixes. If the merged `.nvmrc` requires a newer Node version, select it before continuing.
 
@@ -108,7 +119,7 @@ Each run prints the path to a report and stores the output of every step next to
 node scripts/catcode-fork/sync-upstream.ts --continue
 ```
 
-Continuing runs verification again before committing. Use `git merge --abort` to abandon the pending merge. Test changes to the sync command with `node --test scripts/catcode-fork/sync-upstream.test.ts`.
+Continuing runs verification again before committing. Use `git merge --abort` to abandon the pending merge. If the Mac update fails after a successful merge, the source commit remains and the sync exits with an error. Fix the reported problem and rerun the updater directly. Test changes to the sync command with `node --test scripts/catcode-fork/sync-upstream.test.ts`.
 
 Resolve conflicts at the integration points above by adapting the small hook to the new upstream API. Preserve upstream fixes and avoid restoring whole files from an older fork revision. If upstream introduces equivalent behavior, remove the redundant adapter rather than keeping two implementations. Never apply broad search-and-replace patches to upstream navigation code.
 

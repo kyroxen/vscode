@@ -19,7 +19,7 @@ Prefer `CancellationToken`/`CancellationTokenSource` internally and adapt `Abort
 
 - `product.json` owns the Visual Studio Code display name through `nameShort` and `nameLong`. Rebuild the app, executable, helper bundles, and native menu together with `pnpm run gulp vscode-darwin-arm64`; editing `CFBundleName` on an existing bundle alone breaks Electron helper discovery.
 - The URL protocol is `vscode` so links from other apps open the installed fork (remove or stop using the stock VS Code app, which claims the same scheme). Preserve the existing bundle identifier, application name, and data-folder names when changing visible branding. Follow the [profile upgrade notes](scripts/catcode-fork/UPSTREAM-SYNC.md#fork-branding) for existing installations; preserve user data and explicit preferences.
-- The Apple Silicon build produces `../VSCode-darwin-arm64/Visual Studio Code.app`. Quit the installed app before replacing `/Applications/Visual Studio Code.app`. Source builds, installed bundles, and their profiles have separate update paths; Developer: Reload Window does not install a rebuilt bundle.
+- The Apple Silicon build produces `../VSCode-darwin-arm64/Visual Studio Code.app`. Use the [local Mac updater](scripts/catcode-fork/update-installed-macos.ts) to rebuild, verify, and replace the installed fork while preserving its profile and extensions.
 - Keep the Copilot packaging repair in the fork-owned helper and its small build hook. Run the [packaging regression tests](scripts/catcode-fork/copilotPackaging.test.ts) and a fresh packaging build after changing it; verify extension entry points, external runtime dependencies, and matching native SDK files without manual copies into generated output.
 
 ## Fork References
