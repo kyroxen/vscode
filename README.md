@@ -1,7 +1,7 @@
-# CatCode: A Fork of Visual Studio Code - Open Source ("Code - OSS")
+# A Fork of Visual Studio Code - Open Source ("Code - OSS")
 
 <p align="center">
-  <img alt="Blue cat application icon for this fork" src="resources/intellij/cat-app.svg" width="128">
+  <img alt="Blue application icon with a white C" src="resources/intellij/cat-app.svg" width="128">
 </p>
 
 Compared with Microsoft's VS Code, this fork adds a JetBrains-inspired experience for Java, Spring Boot, and JavaScript/TypeScript projects while retaining the Code - OSS foundation.
@@ -14,7 +14,7 @@ Compared with Microsoft's VS Code, this fork adds a JetBrains-inspired experienc
 * **JetBrains keymaps:** shortcuts for navigation, usages, search, rename, formatting, and quick fixes, with explicit user bindings taking precedence.
 * **Isolated tooling setup:** provisions pinned, locally installed Java language, debugger, test, Maven, Gradle, and Spring Boot extensions, or JavaScript tooling including ESLint and Prettier, into a separate development profile. Extensions are copied from an existing installation rather than bundled or downloaded; versions live in the [setup manifest](scripts/intellij/extensions.json).
 * **JavaScript project tools:** nearest-package detection, monorepo-aware package scripts through native tasks, and access to debugging, testing, and configured formatting/linting integrations. Project detection does not execute scripts or silently install dependencies.
-* **Appearance and branding:** bundled Islands Dark theme, JetBrains icons, JetBrains keymaps, and a blue cat application icon across desktop and web assets. General defaults are Dark Modern and Seti; Java workspaces automatically select Islands Dark and JetBrains icons when available; explicit user and workspace settings take precedence. The navigation popup retains its Islands palette across dark themes.
+* **Appearance and branding:** bundled Islands Dark theme, JetBrains icons, JetBrains keymaps, and a blue application icon with a white C across desktop and web assets. General defaults are Dark Modern and Seti; Java workspaces automatically select Islands Dark and JetBrains icons when available; explicit user and workspace settings take precedence. The navigation popup retains its Islands palette across dark themes.
 * **Explorer error underlines:** files with errors receive a themed red wavy underline while Git filename colors stay visible. Warning colors and problem count badges are hidden by default.
 * **Breadcrumb refinements:** minimal bottom padding and post-layout scrolling to keep the rightmost/current element visible while preserving keyboard navigation.
 * **Git convenience:** an Explorer New submenu backed by native file/folder creation, and a Git submenu with local excludes, stage/discard actions, and comparison against a branch, tag, or revision. See the [Git action guide](extensions/git-info-exclude/README.md).
@@ -34,9 +34,9 @@ pnpm run install-fast
 pnpm run gulp vscode-darwin-arm64
 ```
 
-The Apple Silicon build produces `../VSCode-darwin-arm64/CatCode.app`, including the fork extensions and built-in Copilot runtime dependencies. Quit any running CatCode instance, then copy the app into `/Applications`. Open **CatCode** from Finder, Spotlight, or the Dock; normal launches do not require a terminal or rebuild the source. Later source updates require a new build and replacement of the installed app; Developer: Reload Window does not update an installed bundle.
+The Apple Silicon build produces `../VSCode-darwin-arm64/Visual Studio Code.app`, including the fork extensions and built-in Copilot runtime dependencies. Quit both editors, then install the fork at `/Applications/Visual Studio Code.app`. Open **Visual Studio Code** from Finder, Spotlight, or the Dock; normal launches do not require a terminal or rebuild the source. Later source updates require a new build and replacement of the installed app; Developer: Reload Window does not update an installed bundle.
 
-The installed app uses `~/Library/Application Support/CatCode` for its profile and `~/.vscode-oss/extensions` for user extensions. The development launcher continues to use its isolated `.profile-oss/` profiles. See the [local installation and upgrade notes](scripts/intellij/UPSTREAM-SYNC.md#local-macos-installation) for profile setup and the [branding notes](scripts/intellij/UPSTREAM-SYNC.md#fork-branding) for upgrading an existing Code - OSS installation without losing its profile.
+The installed app uses `~/Library/Application Support/Visual Studio Code` for its profile and `~/.vscode-oss/extensions` for user extensions. The development launcher continues to use its isolated `.profile-oss/` profiles. See the [local installation and upgrade notes](scripts/intellij/UPSTREAM-SYNC.md#local-macos-installation) for profile setup and the [branding notes](scripts/intellij/UPSTREAM-SYNC.md#fork-branding) for upgrading an existing Code - OSS installation without losing its profile.
 
 [![Feature Requests](https://img.shields.io/github/issues/microsoft/vscode/feature-request.svg)](https://github.com/microsoft/vscode/issues?q=is%3Aopen+is%3Aissue+label%3Afeature-request+sort%3Areactions-%2B1-desc)
 [![Bugs](https://img.shields.io/github/issues/microsoft/vscode/bug.svg)](https://github.com/microsoft/vscode/issues?utf8=✓&q=is%3Aissue+is%3Aopen+label%3Abug)

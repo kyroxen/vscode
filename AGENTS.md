@@ -1,6 +1,6 @@
-# CatCode Agents Instructions
+# VS Code Fork Agents Instructions
 
-This file provides instructions for AI coding agents working on CatCode, a fork of the VS Code codebase.
+This file provides instructions for AI coding agents working on this fork of the VS Code codebase.
 
 For detailed project overview, architecture, coding guidelines, and validation steps, see the [Copilot Instructions](.github/copilot-instructions.md).
 
@@ -17,9 +17,9 @@ Prefer `CancellationToken`/`CancellationTokenSource` internally and adapt `Abort
 
 ## Packaging and Product Identity
 
-- `product.json` owns the CatCode name through `nameShort` and `nameLong`. Rebuild the app, executable, helper bundles, and native menu together with `pnpm run gulp vscode-darwin-arm64`; editing `CFBundleName` on an existing bundle alone breaks Electron helper discovery.
-- The URL protocol is `vscode` so links from other apps open CatCode (remove or stop using the stock VS Code app, which claims the same scheme). Preserve the existing bundle identifier, application name, and data-folder names when changing visible branding. Follow the [profile upgrade notes](scripts/intellij/UPSTREAM-SYNC.md#fork-branding) for existing installations; preserve user data and explicit preferences.
-- The Apple Silicon build produces `../VSCode-darwin-arm64/CatCode.app`. Quit the installed app before replacing `/Applications/CatCode.app`. Source builds, installed bundles, and their profiles have separate update paths; Developer: Reload Window does not install a rebuilt bundle.
+- `product.json` owns the Visual Studio Code display name through `nameShort` and `nameLong`. Rebuild the app, executable, helper bundles, and native menu together with `pnpm run gulp vscode-darwin-arm64`; editing `CFBundleName` on an existing bundle alone breaks Electron helper discovery.
+- The URL protocol is `vscode` so links from other apps open the installed fork (remove or stop using the stock VS Code app, which claims the same scheme). Preserve the existing bundle identifier, application name, and data-folder names when changing visible branding. Follow the [profile upgrade notes](scripts/intellij/UPSTREAM-SYNC.md#fork-branding) for existing installations; preserve user data and explicit preferences.
+- The Apple Silicon build produces `../VSCode-darwin-arm64/Visual Studio Code.app`. Quit the installed app before replacing `/Applications/Visual Studio Code.app`. Source builds, installed bundles, and their profiles have separate update paths; Developer: Reload Window does not install a rebuilt bundle.
 - Keep the Copilot packaging repair in the fork-owned helper and its small build hook. Run the [packaging regression tests](scripts/intellij/copilotPackaging.test.ts) and a fresh packaging build after changing it; verify extension entry points, external runtime dependencies, and matching native SDK files without manual copies into generated output.
 
 ## Fork References
@@ -33,5 +33,5 @@ Read the relevant fork references before changing its behavior or appearance. Ke
 - [Navigation adapter](src/vs/editor/contrib/gotoSymbol/browser/symbolNavigationPicker.ts), [popup](src/vs/editor/contrib/gotoSymbol/browser/intellij/symbolNavigationPopup.ts), and [popup styles](src/vs/editor/contrib/gotoSymbol/browser/intellij/symbolNavigationPopup.css): fork-specific navigation UI. Preserve native opening, cancellation, and model ownership at the upstream hook.
 - [Workbench registration](src/vs/workbench/contrib/intellij/browser/intellij.contribution.ts), [Search Everywhere](src/vs/workbench/contrib/intellij/browser/searchEverywhere.ts), and [class search](src/vs/workbench/contrib/intellij/browser/classSearch.ts): native-provider adapters and contribution registration.
 - [Git action guide](extensions/git-info-exclude/README.md): fork Git context-menu behavior and file comparison against branches/revisions. [Explorer menu adapter](src/vs/workbench/contrib/intellij/browser/explorerMenus.ts) groups native creation actions under New; the small integration hook lives in `fileActions.contribution.ts`.
-- [Product identity](product.json), [branding source](resources/intellij/cat.svg), and [asset generator](scripts/intellij/generate-icons.py): CatCode app name and artwork; regeneration and verification instructions live in the sync guide.
+- [Product identity](product.json), [app icon source](resources/intellij/app-icon.svg), and [asset generator](scripts/intellij/generate-icons.py): app name and artwork; regeneration and verification instructions live in the sync guide.
 - [Browser regression list](scripts/intellij/browser-tests.txt), [setup tests](scripts/intellij/setup.test.ts), [packaging tests](scripts/intellij/copilotPackaging.test.ts), and [JavaScript project tests](extensions/intellij-javascript/src/test/project.test.ts): focused validation entry points. Follow the sync guide for the additional type, layer, task, and branding checks relevant to a change.

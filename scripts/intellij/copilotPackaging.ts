@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { cp, mkdir, readFile, rm } from 'node:fs/promises';
+import { cp, readFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -12,21 +12,13 @@ interface PackageManifest {
 	dependencies?: Record<string, string>;
 }
 
-/** Restore extension-host runtime files excluded by the agent-host packaging rules. */
+/** Restore runtime packages externalized by the built-in Copilot extension. */
 export async function restoreCopilotPackaging(root: string): Promise<void> {
 	const extension = path.join(root, 'extensions', 'copilot');
 	if (!existsSync(path.join(extension, 'package.json'))) {
 		return;
 	}
 	const destination = path.join(root, '.build', 'extensions', 'copilot', 'node_modules');
-	const copilot = findPackageDirectory(extension, '@github/copilot');
-	const target = path.join(destination, '@github', 'copilot');
-	await mkdir(target, { recursive: true });
-	await rm(path.join(target, 'sdk'), { recursive: true, force: true });
-	for (const file of ['package.json', 'LICENSE.md', 'sdk']) {
-		await cp(path.join(copilot, file), path.join(target, file), { recursive: true });
-	}
-
 	// The production Copilot bundle externalizes these packages even though its
 	// manifest lists them as development dependencies. Keep their runtime closure
 	// local to the extension, including dependencies with different nested versions.
@@ -43,8 +35,11 @@ async function copyRuntimePackage(from: string, destination: string, name: strin
 	}
 	const target = path.join(destination, name);
 	await rm(target, { recursive: true, force: true });
+	// Dereference: pnpm links packages into a shared store, and copying the link itself would make
+	// the nested writes below modify that store.
 	await cp(source, target, {
 		recursive: true,
+		dereference: true,
 		filter: file => file !== path.join(source, 'node_modules')
 	});
 	const metadata: PackageManifest = JSON.parse(await readFile(manifest, 'utf8'));

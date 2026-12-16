@@ -1,6 +1,6 @@
 {
-	"nameShort": "CatCode",
-	"nameLong": "CatCode",
+	"nameShort": "Visual Studio Code",
+	"nameLong": "Visual Studio Code",
 	"applicationName": "code-oss",
 	"dataFolderName": ".vscode-oss",
 	"sharedDataFolderName": ".vscode-oss-shared",

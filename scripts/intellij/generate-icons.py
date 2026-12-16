@@ -5,7 +5,7 @@
 # dependencies = ["cairosvg==2.9.1", "pillow==13.0.0"]
 # ///
 
-"""Generate fork branding from resources/intellij/cat.svg (requires CairoSVG and Pillow)."""
+"""Generate application icons and editor watermarks from resources/intellij SVGs."""
 
 import argparse
 from io import BytesIO
@@ -22,36 +22,20 @@ ET.register_namespace("", SVG)
 HEADER = "<!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License. -->\n"
 
 
-def artwork(tile=False, color=None, opacity=None):
+def watermark(color, opacity):
     cat = ET.parse(ROOT / "resources/intellij/cat.svg").getroot()
-    if color:
-        source_color = cat.find(f"{{{SVG}}}g").get("fill")
-        for element in cat.iter():
-            for attribute in ("fill", "stroke"):
-                if element.get(attribute) == source_color:
-                    element.set(attribute, color)
+    source_color = cat.find(f"{{{SVG}}}g").get("fill")
+    for element in cat.iter():
+        for attribute in ("fill", "stroke"):
+            if element.get(attribute) == source_color:
+                element.set(attribute, color)
     if opacity:
         cat.set("opacity", opacity)
-    if tile:
-        cat.set("x", "72")
-        cat.set("y", "66")
-        cat.set("width", "368")
-        cat.set("height", "380")
-        outer = ET.Element(f"{{{SVG}}}svg", {
-            "width": "512", "height": "512", "viewBox": "0 0 512 512",
-            "role": "img", "aria-label": "Blue cat application icon",
-        })
-        ET.SubElement(outer, f"{{{SVG}}}rect", {
-            "x": "48", "y": "48", "width": "416", "height": "416",
-            "rx": "106", "fill": "#fff",
-        })
-        outer.append(cat)
-        cat = outer
     return (HEADER + ET.tostring(cat, encoding="unicode") + "\n").encode()
 
 
 def generate():
-    app = artwork(tile=True)
+    app = (ROOT / "resources/intellij/app-icon.svg").read_bytes()
     outputs = {
         "resources/intellij/cat-app.svg": app,
         "src/vs/workbench/browser/media/code-icon.svg": app,
@@ -63,7 +47,7 @@ def generate():
         ("hcDark", "#3C3C3C", None),
         ("hcLight", "#D9D9D9", None),
     ):
-        outputs[f"src/vs/workbench/browser/parts/editor/media/letterpress-{theme}.svg"] = artwork(color=color, opacity=opacity)
+        outputs[f"src/vs/workbench/browser/parts/editor/media/letterpress-{theme}.svg"] = watermark(color, opacity)
 
     for filename, size in (
         ("resources/linux/code.png", 512),

@@ -19,11 +19,11 @@ The extension stack includes Java language support, debugger, test runner, proje
 
 ## Installed macOS App
 
-The packaged fork can be installed as `/Applications/CatCode.app` and launched from Finder, Spotlight, or the Dock. Normal launches do not need a terminal or rebuild the source. It uses its own CatCode settings and extensions; the first local installation can copy the IntelliJ development profile into those locations. Later source changes require a new packaged build. Build the Apple Silicon app with `pnpm run gulp vscode-darwin-arm64`. See the [local installation notes](../../scripts/intellij/UPSTREAM-SYNC.md#local-macos-installation).
+The packaged fork can be installed as `/Applications/Visual Studio Code.app` and launched from Finder, Spotlight, or the Dock. Normal launches do not need a terminal or rebuild the source. It uses its own settings and extensions; the first local installation can copy the IntelliJ development profile into those locations. Later source changes require a new packaged build. Build the Apple Silicon app with `pnpm run gulp vscode-darwin-arm64`. See the [local installation notes](../../scripts/intellij/UPSTREAM-SYNC.md#local-macos-installation).
 
 ## Refreshing a Running Development Instance
 
-After source edits, run `pnpm run build-fast --client-only`. For edits to existing client modules, use Cmd+Shift+A and select Developer: Reload Window. When a change adds or removes a CSS module, fully quit CatCode with Cmd+Q and relaunch with `./scripts/code-intellij.sh`. The development main process caches the CSS module import map; a window reload cannot refresh that cache. A stale map can produce a CSS MIME-type error and prevent the workbench from loading. The new navigation popup stylesheet requires this full restart the first time it is added.
+After source edits, run `pnpm run build-fast --client-only`. For edits to existing client modules, use Cmd+Shift+A and select Developer: Reload Window. When a change adds or removes a CSS module, fully quit the development app with Cmd+Q and relaunch with `./scripts/code-intellij.sh`. The development main process caches the CSS module import map; a window reload cannot refresh that cache. A stale map can produce a CSS MIME-type error and prevent the workbench from loading. The new navigation popup stylesheet requires this full restart the first time it is added.
 
 ## Project Appearance
 
